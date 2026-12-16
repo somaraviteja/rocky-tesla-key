@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tesla OAuth Callback — Rocky Tracker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b0f17; color: #f3f4f6; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1rem; }
+    .card { max-width: 600px; width: 100%; padding: 2rem; border-radius: 16px; background: #111827; border: 1px solid #1f2937; }
+    pre { background: #030712; padding: 1rem; border-radius: 10px; overflow-x: auto; color: #34d399; word-break: break-all; white-space: pre-wrap; }
+    button, a.btn { display: inline-block; margin-top: 0.75rem; margin-right: 0.5rem; padding: 0.65rem 1.1rem; border-radius: 8px; border: 0; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; text-decoration: none; }
+    a.btn.secondary { background: #374151; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Tesla Sign-In Complete</h2>
+    <p id="status">Extracting authorization code...</p>
+    <pre id="codeBox"></pre>
+    <div>
+      <button id="copyBtn">Copy Code</button>
+      <a id="localBtn" class="btn secondary" href="#">Send to Local Windows App</a>
+    </div>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const state = params.get("state") || "";
+    const err = params.get("error");
+    const status = document.getElementById("status");
+    const codeBox = document.getElementById("codeBox");
+    const localBtn = document.getElementById("localBtn");
+    if (err) {
+      status.textContent = "Tesla returned an error: " + err;
+      codeBox.textContent = window.location.search;
+    } else if (code) {
+      status.textContent = "Click 'Send to Local Windows App' or paste this code into Rocky Tracker:";
+      codeBox.textContent = code;
+      localBtn.href = "http://localhost:8000/callback?code=" + encodeURIComponent(code) + "&state=" + encodeURIComponent(state);
+    } else {
+      status.textContent = "No authorization code found in URL.";
+    }
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      if (code) navigator.clipboard.writeText(code);
+    });
+  </script>
+</body>
+</html>
